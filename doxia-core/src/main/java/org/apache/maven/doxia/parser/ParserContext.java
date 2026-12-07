@@ -151,6 +151,16 @@ public final class ParserContext {
     }
 
     /**
+     * @return the path the rendered document is written to, {@link #getOutputName()} resolved against
+     * {@link #getOutputDirectory()}, empty if either is unknown; the file may not exist yet
+     */
+    public Optional<Path> getOutputFile() {
+        return outputDirectory == null || outputName == null
+                ? Optional.empty()
+                : Optional.of(outputDirectory.resolve(outputName));
+    }
+
+    /**
      * @return the locale the document is rendered for, {@link Locale#ROOT} if unknown
      */
     public Locale getLocale() {

@@ -207,6 +207,41 @@ public abstract class AbstractParser implements Parser, MacroExecutor {
     }
 
     /**
+     * Parses the source with a context that holds only the reference, for a parser that overrides
+     * {@link #parse(ParserContext, Reader, Sink)} instead of this method. A parser must override one of the two.
+     *
+     * @param source not null reader that provides the source document.
+     * @param sink A sink that consumes the Doxia events.
+     * @param reference a string identifying the source (for file based documents the source file path)
+     * @throws org.apache.maven.doxia.parser.ParseException if the model could not be parsed.
+     * @throws UnsupportedOperationException if the parser overrides neither method
+     * @since 2.3.0
+     */
+    @Override
+    public void parse(Reader source, Sink sink, String reference) throws ParseException {
+        if (!OVERRIDES_CONTEXT_PARSE.get(getClass())) {
+            throw new UnsupportedOperationException(getClass().getName()
+                    + " must override parse(Reader, Sink, String) or parse(ParserContext, Reader, Sink)");
+        }
+        parse(ParserContext.builder().reference(reference).build(), source, sink);
+    }
+
+    /** Whether a parser class overrides {@link Parser#parse(ParserContext, Reader, Sink)}; without it the two
+     * methods would call each other forever. */
+    private static final ClassValue<Boolean> OVERRIDES_CONTEXT_PARSE = new ClassValue<Boolean>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                return type.getMethod("parse", ParserContext.class, Reader.class, Sink.class)
+                                .getDeclaringClass()
+                        != Parser.class;
+            } catch (NoSuchMethodException e) {
+                return false;
+            }
+        }
+    };
+
+    /**
      * Creates a sink pipeline built from all registered {@link SinkWrapperFactory} objects.
      * For secondary parsers (i.e. ones with {@link #isSecondParsing()} returning {@code true} just the given original sink is returned.
      * @param sink

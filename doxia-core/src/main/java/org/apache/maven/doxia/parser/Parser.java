@@ -71,7 +71,9 @@ public interface Parser {
      * <p>
      * The default implementation only passes on the reference from the context. A parser that needs more
      * overrides this method and reads the context instead of asking its environment, for example a
-     * dependency injection container, for that information.
+     * dependency injection container, for that information. A parser extending {@link AbstractParser} may
+     * override only this method: {@link AbstractParser} then implements {@link #parse(Reader, Sink, String)} with
+     * a context that holds only the reference.
      * <p>
      * The context is the first parameter, so that existing calls passing {@code null} as reference
      * to {@link #parse(Reader, Sink, String)} stay unambiguous.

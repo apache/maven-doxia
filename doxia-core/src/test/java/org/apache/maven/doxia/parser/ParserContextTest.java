@@ -51,6 +51,7 @@ class ParserContextTest {
         assertFalse(context.getRootDirectory().isPresent());
         assertFalse(context.getOutputName().isPresent());
         assertFalse(context.getOutputDirectory().isPresent());
+        assertFalse(context.getOutputFile().isPresent());
         assertEquals(Locale.ROOT, context.getLocale());
         assertEquals(StandardCharsets.UTF_8, context.getInputEncoding());
         assertEquals(StandardCharsets.UTF_8, context.getOutputEncoding());
@@ -178,5 +179,50 @@ class ParserContextTest {
         parser.parse(context, new StringReader(""), new SinkEventTestingSink());
 
         assertSame(context, seen.get());
+    }
+
+    @Test
+    void outputFileResolvesTheOutputNameAgainstTheOutputDirectory() {
+        Path outputDirectory = Paths.get("target/site/en").toAbsolutePath();
+
+        ParserContext context = ParserContext.builder()
+                .outputDirectory(outputDirectory)
+                .outputName("guides/nested-diagrams.html")
+                .build();
+
+        assertEquals(
+                outputDirectory.resolve("guides").resolve("nested-diagrams.html"),
+                context.getOutputFile().get());
+        assertFalse(ParserContext.builder()
+                .outputName("index.html")
+                .build()
+                .getOutputFile()
+                .isPresent());
+    }
+
+    @Test
+    void parserWithOnlyContextSupportReceivesTheReferenceFromTheOldMethod() throws ParseException {
+        AtomicReference<ParserContext> seen = new AtomicReference<>();
+        AbstractTextParser parser = new AbstractTextParser() {
+            @Override
+            public void parse(ParserContext context, Reader source, Sink sink) {
+                seen.set(context);
+            }
+        };
+
+        parser.parse(new StringReader(""), new SinkEventTestingSink(), "index.adoc");
+
+        assertEquals("index.adoc", seen.get().getReference());
+        assertFalse(seen.get().getSourceFile().isPresent());
+    }
+
+    @Test
+    void parserWithoutAnyParseMethodFailsInsteadOfLooping() {
+        AbstractTextParser parser = new AbstractTextParser() {};
+
+        UnsupportedOperationException e = assertThrows(
+                UnsupportedOperationException.class,
+                () -> parser.parse(new StringReader(""), new SinkEventTestingSink(), "index.md"));
+        assertTrue(e.getMessage().contains("must override"));
     }
 }
