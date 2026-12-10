@@ -89,10 +89,15 @@ import org.apache.maven.doxia.util.DoxiaUtils;
  * <p>
  * An instance validates a single stream of events and is not thread-safe.
  * </p>
+ * <p>
+ * Created through {@link SinkContractValidatorFactory} (priority {@link Integer#MAX_VALUE}), the validator is the
+ * outermost wrapper, so it checks the events the parser emits, not those which reach the sink after other wrappers.
+ * The wording of the violation messages is not part of the API.
+ * </p>
  *
  * @since 2.3.0
  */
-public class SinkContractValidator extends SinkWrapper {
+public final class SinkContractValidator extends SinkWrapper {
 
     /**
      * How a violation of the {@link Sink} contract is reported.
@@ -446,6 +451,15 @@ public class SinkContractValidator extends SinkWrapper {
             }
             parent.events++;
             parent.counts.merge(name, 1, Integer::sum);
+            if (name.equals("figureGraphics") && !parent.name.equals("figure")) {
+                // a graphic inside inline elements (such as a link) counts for the nearest enclosing figure
+                for (Frame frame : stack) {
+                    if (frame.name.equals("figure")) {
+                        frame.counts.merge(name, 1, Integer::sum);
+                        break;
+                    }
+                }
+            }
         }
     }
 

@@ -469,6 +469,29 @@ class SinkContractValidatorTest {
     }
 
     @Test
+    void figureGraphicsInsideLinkCountsForTheFigure() {
+        collect.figure();
+        collect.link("x.html");
+        collect.figureGraphics("a.png");
+        collect.link_();
+        collect.figureCaption();
+        collect.text("c");
+        collect.figureCaption_();
+        collect.figure_();
+        assertValid();
+    }
+
+    @Test
+    void figureWithLinkButWithoutGraphics() {
+        collect.figure();
+        collect.link("x.html");
+        collect.text("t");
+        collect.link_();
+        collect.figure_();
+        assertViolations(1, "figure_()", "must contain figureGraphics");
+    }
+
+    @Test
     void figureWithTwoCaptions() {
         collect.figure();
         collect.figureGraphics("a.png");
