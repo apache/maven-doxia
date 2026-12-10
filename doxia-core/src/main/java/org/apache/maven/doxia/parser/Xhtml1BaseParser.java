@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import org.apache.maven.doxia.sink.Sink;
-import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
+import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.codehaus.plexus.util.xml.pull.XmlPullParser;
 
 /**
@@ -148,9 +148,8 @@ public class Xhtml1BaseParser extends Xhtml5BaseParser {
      * Translates obsolete XHTML 1.0 attributes/elements to valid XHTML5 ones before calling the underlying {@link Xhtml5BaseParser}.
      */
     @Override
-    @SuppressWarnings("deprecation")
     protected boolean baseStartTag(XmlPullParser parser, Sink sink) {
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
         String elementName = parser.getName();
         Collection<AttributeMapping> attributeMappings = ATTRIBUTE_MAPPING_TABLE.get(elementName);
         if (attributeMappings != null) {
@@ -174,9 +173,8 @@ public class Xhtml1BaseParser extends Xhtml5BaseParser {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     protected boolean baseEndTag(XmlPullParser parser, Sink sink) {
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
         String elementName = parser.getName();
         String mappedElementName = ELEMENT_MAPPING_TABLE.getOrDefault(elementName, elementName);
         return super.baseEndTag(mappedElementName, attribs, sink);

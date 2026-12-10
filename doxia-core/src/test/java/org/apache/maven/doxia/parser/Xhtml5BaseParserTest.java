@@ -23,9 +23,12 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.SinkEventAttributeSet;
+import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.SinkEventElement;
 import org.apache.maven.doxia.sink.impl.SinkEventTestingSink;
+import org.codehaus.plexus.util.xml.pull.XmlPullParser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -1165,5 +1168,40 @@ class Xhtml5BaseParserTest extends AbstractParserTest {
     @Override
     protected String getVerbatimCodeSource() {
         return "<pre><code>&lt;&gt;{}=#*</code></pre>";
+    }
+
+    /**
+     * A subclass overrides the attribute hooks with the {@link SinkEventAttributes} signatures and is called.
+     */
+    @Test
+    void attributeHooksCanBeOverridden() throws Exception {
+        List<String> calls = new ArrayList<>();
+        Xhtml5BaseParser overriding = new Xhtml5BaseParser() {
+            @Override
+            protected SinkEventAttributes getAttributesFromParser(XmlPullParser parser) {
+                calls.add("getAttributesFromParser");
+                return super.getAttributesFromParser(parser);
+            }
+
+            @Override
+            protected void handleUnknown(String elementName, SinkEventAttributes attribs, Sink sink, int type) {
+                calls.add(
+                        "handleUnknown " + elementName + " " + (attribs == null ? null : attribs.getAttribute("src")));
+                super.handleUnknown(elementName, attribs, sink, type);
+            }
+        };
+
+        overriding.parse("<script src=\"ex.js\"></script>", sink);
+
+        assertEquals(
+                Arrays.asList(
+                        "getAttributesFromParser",
+                        "handleUnknown script ex.js",
+                        "getAttributesFromParser",
+                        "handleUnknown script null"),
+                calls);
+        assertFalse(
+                sink.getEventList().get(0).getArgs()[2]
+                        instanceof org.apache.maven.doxia.sink.impl.SinkEventAttributeSet);
     }
 }

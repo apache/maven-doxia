@@ -61,12 +61,11 @@ public class Xhtml5Parser extends Xhtml5BaseParser implements Xhtml5Markup {
      */
     private String sourceContent;
 
-    @SuppressWarnings("deprecation")
     protected void handleStartTag(XmlPullParser parser, Sink sink)
             throws XmlPullParserException, MacroExecutionException {
         isEmptyElement = parser.isEmptyElementTag();
 
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
 
         if (parser.getName().equals(HTML.toString())) {
             // Do nothing
