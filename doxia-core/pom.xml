@@ -82,6 +82,12 @@ under the License.
             <excludes>
               <!-- covariant -->
               <exclude>org.apache.maven.doxia.sink.impl.SinkUtils#filterAttributes(javax.swing.text.AttributeSet,java.lang.String[])</exclude>
+              <!-- parser hooks retyped to SinkEventAttributes, see https://github.com/apache/maven-doxia/issues/1074 -->
+              <exclude>org.apache.maven.doxia.parser.AbstractXmlParser#getAttributesFromParser(org.codehaus.plexus.util.xml.pull.XmlPullParser)</exclude>
+              <exclude>org.apache.maven.doxia.parser.AbstractXmlParser#handleUnknown(java.lang.String,org.apache.maven.doxia.sink.impl.SinkEventAttributeSet,org.apache.maven.doxia.sink.Sink,int)</exclude>
+              <exclude>org.apache.maven.doxia.parser.Xhtml5BaseParser#baseStartTag(java.lang.String,org.apache.maven.doxia.sink.impl.SinkEventAttributeSet,org.apache.maven.doxia.sink.Sink)</exclude>
+              <exclude>org.apache.maven.doxia.parser.Xhtml5BaseParser#baseEndTag(java.lang.String,org.apache.maven.doxia.sink.impl.SinkEventAttributeSet,org.apache.maven.doxia.sink.Sink)</exclude>
+              <exclude>org.apache.maven.doxia.parser.Xhtml5BaseParser#consecutiveSections(int,org.apache.maven.doxia.sink.Sink,org.apache.maven.doxia.sink.impl.SinkEventAttributeSet)</exclude>
             </excludes>
           </parameter>
         </configuration>

@@ -39,8 +39,9 @@ import java.util.regex.Pattern;
 import org.apache.maven.doxia.macro.MacroExecutionException;
 import org.apache.maven.doxia.markup.XmlMarkup;
 import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.doxia.sink.SinkEventAttributeSet;
+import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.AbstractLocator;
-import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.apache.maven.doxia.util.DoxiaStringUtils;
 import org.apache.maven.doxia.util.HtmlTools;
 import org.apache.maven.doxia.util.XmlValidator;
@@ -170,18 +171,13 @@ public abstract class AbstractXmlParser extends AbstractParser implements XmlMar
     }
 
     /**
-     * Converts the attributes of the current start tag of the given parser to a SinkEventAttributeSet.
+     * Converts the attributes of the current start tag of the given parser to a SinkEventAttributes.
      *
      * @param parser A parser, not null.
-     * @return a SinkEventAttributeSet or null if the current parser event is not a start tag.
+     * @return a SinkEventAttributes or null if the current parser event is not a start tag.
      * @since 1.1
-     * @deprecated The return type will become {@link org.apache.maven.doxia.sink.SinkEventAttributes} in 2.3.0.
-     *      Callers are unaffected if they declare the result as that interface; every use in Doxia
-     *      itself already needs nothing more than the interface. An override of this method will stop being called
-     *      once the return type changes, with no error at build or run time. See <a href="https://github.com/apache/maven-doxia/issues/1074">issue 1074</a>.
      */
-    @Deprecated
-    protected SinkEventAttributeSet getAttributesFromParser(XmlPullParser parser) {
+    protected SinkEventAttributes getAttributesFromParser(XmlPullParser parser) {
         int count = parser.getAttributeCount();
 
         if (count < 0) {
@@ -404,7 +400,7 @@ public abstract class AbstractXmlParser extends AbstractParser implements XmlMar
      * method.
      */
     protected void handleUnknown(XmlPullParser parser, Sink sink, int type) {
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
 
         handleUnknown(parser.getName(), attribs, sink, type);
     }
@@ -419,13 +415,8 @@ public abstract class AbstractXmlParser extends AbstractParser implements XmlMar
      * @param type the tag event type, passed as the first required parameter of the Sink event. This should be one
      *      of HtmlMarkup.TAG_TYPE_SIMPLE, HtmlMarkup.TAG_TYPE_START, HtmlMarkup.TAG_TYPE_END or
      *      HtmlMarkup.ENTITY_TYPE.
-     * @deprecated The {@code attribs} parameter will become
-     *      {@link org.apache.maven.doxia.sink.SinkEventAttributes} in 2.3.0.
-     *      An override of this signature will stop being called once the parameter type changes, with no error
-     *      at build or run time, so move the override to the new signature when it lands. See <a href="https://github.com/apache/maven-doxia/issues/1074">issue 1074</a>.
      */
-    @Deprecated
-    protected void handleUnknown(String elementName, SinkEventAttributeSet attribs, Sink sink, int type) {
+    protected void handleUnknown(String elementName, SinkEventAttributes attribs, Sink sink, int type) {
         Object[] required = new Object[] {type};
         sink.unknown(elementName, required, attribs);
     }

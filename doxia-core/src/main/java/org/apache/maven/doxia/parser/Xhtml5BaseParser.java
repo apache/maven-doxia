@@ -32,9 +32,9 @@ import java.util.regex.Pattern;
 import org.apache.maven.doxia.macro.MacroExecutionException;
 import org.apache.maven.doxia.markup.HtmlMarkup;
 import org.apache.maven.doxia.sink.Sink;
+import org.apache.maven.doxia.sink.SinkEventAttributeSet;
 import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.EventCapturingSinkProxy;
-import org.apache.maven.doxia.sink.impl.SinkEventAttributeSet;
 import org.apache.maven.doxia.util.DoxiaUtils;
 import org.codehaus.plexus.util.xml.pull.XmlPullParser;
 import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
@@ -202,9 +202,8 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * @param sink the sink to receive the events.
      * @return True if the event has been handled by this method, i.e. the tag was recognized, false otherwise.
      */
-    @SuppressWarnings("deprecation")
     protected boolean baseStartTag(XmlPullParser parser, Sink sink) {
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
         return baseStartTag(parser.getName(), attribs, sink);
     }
 
@@ -216,12 +215,8 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * @param attribs the attributes of the element, may be null.
      * @param sink the sink to receive the events.
      * @return True if the event has been handled by this method, i.e. the tag was recognized, false otherwise.
-     * @deprecated The {@code attribs} parameter will become {@link SinkEventAttributes} in 2.3.0.
-     *      An override of this signature will stop being called once the parameter type changes, with no error
-     *      at build or run time, so move the override to the new signature when it lands. See <a href="https://github.com/apache/maven-doxia/issues/1074">issue 1074</a>.
      */
-    @Deprecated
-    protected boolean baseStartTag(String elementName, SinkEventAttributeSet attribs, Sink sink) {
+    protected boolean baseStartTag(String elementName, SinkEventAttributes attribs, Sink sink) {
         boolean visited = true;
         isBeginningOfLineInsideBlock = true;
         if (!inTableCaption && !"caption".equals(elementName)) {
@@ -515,9 +510,8 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * @param sink the sink to receive the events.
      * @return True if the event has been handled by this method, false otherwise.
      */
-    @SuppressWarnings("deprecation")
     protected boolean baseEndTag(XmlPullParser parser, Sink sink) {
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
         return baseEndTag(parser.getName(), attribs, sink);
     }
 
@@ -529,12 +523,8 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * @param attribs the attributes of the element, may be null.
      * @param sink the sink to receive the events.
      * @return True if the event has been handled by this method, false otherwise.
-     * @deprecated The {@code attribs} parameter will become {@link SinkEventAttributes} in 2.3.0.
-     *      An override of this signature will stop being called once the parameter type changes, with no error
-     *      at build or run time, so move the override to the new signature when it lands. See <a href="https://github.com/apache/maven-doxia/issues/1074">issue 1074</a>.
      */
-    @Deprecated
-    protected boolean baseEndTag(String elementName, SinkEventAttributeSet attribs, Sink sink) {
+    protected boolean baseEndTag(String elementName, SinkEventAttributes attribs, Sink sink) {
         boolean visited = true;
         isBeginningOfLineInsideBlock = true;
 
@@ -854,7 +844,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * @deprecated Use {@link #emitHeadingSections(int, Sink, boolean)} instead.
      */
     @Deprecated
-    protected void consecutiveSections(int newLevel, Sink sink, SinkEventAttributeSet attribs) {
+    protected void consecutiveSections(int newLevel, Sink sink, SinkEventAttributes attribs) {
         emitHeadingSections(newLevel, sink, true);
     }
 
@@ -1058,7 +1048,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         }
     }
 
-    private void handleAStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleAStart(Sink sink, SinkEventAttributes attribs) {
         String href = (String) attribs.getAttribute(SinkEventAttributes.HREF);
 
         if (href != null) {
@@ -1090,7 +1080,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         }
     }
 
-    private boolean handleDivStart(SinkEventAttributeSet attribs, Sink sink) {
+    private boolean handleDivStart(SinkEventAttributes attribs, Sink sink) {
         String divClass = (String) attribs.getAttribute(SinkEventAttributes.CLASS);
 
         this.divStack.push(divClass);
@@ -1124,7 +1114,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         return true;
     }
 
-    private void handleImgStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleImgStart(Sink sink, SinkEventAttributes attribs) {
         String src = (String) attribs.getAttribute(SinkEventAttributes.SRC);
 
         if (src != null) {
@@ -1132,7 +1122,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         }
     }
 
-    private void handleLIStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleLIStart(Sink sink, SinkEventAttributes attribs) {
         if (isInOrderedList()) {
             sink.numberedListItem(attribs);
         } else {
@@ -1153,7 +1143,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         return Boolean.TRUE.equals(openLists.peek());
     }
 
-    private void handleOLStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleOLStart(Sink sink, SinkEventAttributes attribs) {
         int numbering = Sink.NUMBERING_DECIMAL;
         // this will have to be generalized if we handle styles
         String style = (String) attribs.getAttribute(SinkEventAttributes.STYLE);
@@ -1184,7 +1174,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         openLists.push(Boolean.TRUE);
     }
 
-    private void handlePStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handlePStart(Sink sink, SinkEventAttributes attribs) {
         sink.paragraph(attribs);
     }
 
@@ -1198,18 +1188,18 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
      * Non-visual user agents are not required to respect extra white space
      * in the content of a PRE element.
      */
-    private void handlePreStart(SinkEventAttributeSet attribs, Sink sink) {
+    private void handlePreStart(SinkEventAttributes attribs, Sink sink) {
         verbatim();
         sink.verbatim(attribs);
     }
 
-    private void handleSectionStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleSectionStart(Sink sink, SinkEventAttributes attribs) {
         emitHeadingSections(sectionLevel, sink, false);
         sink.section(++sectionLevel, attribs);
         this.headingLevel = sectionLevel;
     }
 
-    private void handleHeadingStart(Sink sink, int level, SinkEventAttributeSet attribs) {
+    private void handleHeadingStart(Sink sink, int level, SinkEventAttributes attribs) {
         emitHeadingSections(level, sink, true);
         sink.sectionTitle(level, attribs);
     }
@@ -1220,7 +1210,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         this.headingLevel = sectionLevel;
     }
 
-    private void handleTableStart(Sink sink, SinkEventAttributeSet attribs) {
+    private void handleTableStart(Sink sink, SinkEventAttributes attribs) {
         sink.table(attribs);
         String givenTableClass = (String) attribs.getAttribute(SinkEventAttributes.CLASS);
         boolean grid = false;
