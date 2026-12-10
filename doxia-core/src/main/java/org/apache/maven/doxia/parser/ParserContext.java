@@ -152,7 +152,8 @@ public final class ParserContext {
 
     /**
      * @return the path the rendered document is written to, {@link #getOutputName()} resolved against
-     * {@link #getOutputDirectory()}, empty if either is unknown; the file may not exist yet
+     * {@link #getOutputDirectory()} and not normalized, empty if either is unknown; the file may not exist
+     * yet
      */
     public Optional<Path> getOutputFile() {
         return outputDirectory == null || outputName == null

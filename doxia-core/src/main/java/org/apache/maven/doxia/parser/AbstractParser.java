@@ -208,38 +208,68 @@ public abstract class AbstractParser implements Parser, MacroExecutor {
 
     /**
      * Parses the source with a context that holds only the reference, for a parser that overrides
-     * {@link #parse(ParserContext, Reader, Sink)} instead of this method. A parser must override one of the two.
+     * {@link #parse(ParserContext, Reader, Sink)} instead of this method. A parser must override one of the two;
+     * one that overrides neither compiles and fails at its first use.
      *
      * @param source not null reader that provides the source document.
      * @param sink A sink that consumes the Doxia events.
      * @param reference a string identifying the source (for file based documents the source file path)
      * @throws org.apache.maven.doxia.parser.ParseException if the model could not be parsed.
-     * @throws UnsupportedOperationException if the parser overrides neither method
+     * @throws UnsupportedOperationException if the parser does not override
+     *      {@link #parse(ParserContext, Reader, Sink)}
      * @since 2.3.0
      */
     @Override
     public void parse(Reader source, Sink sink, String reference) throws ParseException {
         if (!OVERRIDES_CONTEXT_PARSE.get(getClass())) {
-            throw new UnsupportedOperationException(getClass().getName()
-                    + " must override parse(Reader, Sink, String) or parse(ParserContext, Reader, Sink)");
+            throw new UnsupportedOperationException(mustOverride());
         }
         parse(ParserContext.builder().reference(reference).build(), source, sink);
     }
 
-    /** Whether a parser class overrides {@link Parser#parse(ParserContext, Reader, Sink)}; without it the two
-     * methods would call each other forever. */
-    private static final ClassValue<Boolean> OVERRIDES_CONTEXT_PARSE = new ClassValue<Boolean>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            try {
-                return type.getMethod("parse", ParserContext.class, Reader.class, Sink.class)
-                                .getDeclaringClass()
-                        != Parser.class;
-            } catch (NoSuchMethodException e) {
-                return false;
-            }
+    /**
+     * Passes the reference of the context on to {@link #parse(Reader, Sink, String)}, for a parser that overrides
+     * that method. A parser that overrides this method instead does everything itself, including
+     * {@link #getWrappedSink(Sink)}, and must not call this implementation: the two methods would call each
+     * other forever.
+     *
+     * @throws UnsupportedOperationException if the parser does not override {@link #parse(Reader, Sink, String)}
+     * @since 2.3.0
+     */
+    @Override
+    public void parse(ParserContext context, Reader source, Sink sink) throws ParseException {
+        if (!OVERRIDES_REFERENCE_PARSE.get(getClass())) {
+            throw new UnsupportedOperationException(mustOverride());
         }
-    };
+        parse(source, sink, context.getReference());
+    }
+
+    private String mustOverride() {
+        return getClass().getName()
+                + " must override parse(Reader, Sink, String) or parse(ParserContext, Reader, Sink),"
+                + " without calling the super implementation of the one it overrides";
+    }
+
+    /** Whether a parser class overrides {@link #parse(ParserContext, Reader, Sink)}. */
+    private static final ClassValue<Boolean> OVERRIDES_CONTEXT_PARSE =
+            overridesParse(ParserContext.class, Reader.class, Sink.class);
+
+    /** Whether a parser class overrides {@link #parse(Reader, Sink, String)}. */
+    private static final ClassValue<Boolean> OVERRIDES_REFERENCE_PARSE =
+            overridesParse(Reader.class, Sink.class, String.class);
+
+    private static ClassValue<Boolean> overridesParse(Class<?>... parameterTypes) {
+        return new ClassValue<Boolean>() {
+            @Override
+            protected Boolean computeValue(Class<?> type) {
+                try {
+                    return type.getMethod("parse", parameterTypes).getDeclaringClass() != AbstractParser.class;
+                } catch (NoSuchMethodException e) {
+                    return false;
+                }
+            }
+        };
+    }
 
     /**
      * Creates a sink pipeline built from all registered {@link SinkWrapperFactory} objects.
