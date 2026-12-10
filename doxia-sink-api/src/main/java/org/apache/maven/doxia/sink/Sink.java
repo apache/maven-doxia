@@ -1435,6 +1435,22 @@ public interface Sink extends AutoCloseable {
      * </p>
      *
      * <p>
+     *   A verbatim block that holds code can arrive in two forms, depending on the parser, and a Sink
+     *   that treats code specially must recognize both:
+     * </p>
+     * <ul>
+     *   <li>the block carries the {@link SinkEventAttributes#DECORATION DECORATION} value "source"
+     *   (APT, XDoc and FML parsers, and the XHTML5 parser for a <code>pre</code> element inside a
+     *   <code>div</code> of class "source");</li>
+     *   <li>the block carries no such decoration and its whole content is wrapped in one
+     *   {@link #inline(SinkEventAttributes)} event with the {@link SinkEventAttributes#SEMANTICS SEMANTICS}
+     *   value "code", which is the one inline event allowed here and may carry a
+     *   {@link SinkEventAttributes#CLASS CLASS} naming the language, for example "language-java"
+     *   (Markdown parser, and the XHTML5 parser for a <code>code</code> element inside
+     *   <code>pre</code>).</li>
+     * </ul>
+     *
+     * <p>
      *   Supported attributes are the {@link SinkEventAttributes base attributes} plus:
      * </p>
      * <blockquote>
