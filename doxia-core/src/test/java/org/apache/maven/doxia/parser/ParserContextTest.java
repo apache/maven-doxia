@@ -225,4 +225,22 @@ class ParserContextTest {
                 () -> parser.parse(new StringReader(""), new SinkEventTestingSink(), "index.md"));
         assertTrue(e.getMessage().contains("must override"));
     }
+
+    @Test
+    void parserCallingTheSuperContextMethodFailsInsteadOfLooping() {
+        AbstractTextParser parser = new AbstractTextParser() {
+            @Override
+            public void parse(ParserContext context, Reader source, Sink sink) throws ParseException {
+                super.parse(context, source, sink);
+            }
+        };
+        ParserContext context = ParserContext.builder().reference("index.md").build();
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> parser.parse(new StringReader(""), new SinkEventTestingSink(), "index.md"));
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> parser.parse(context, new StringReader(""), new SinkEventTestingSink()));
+    }
 }
