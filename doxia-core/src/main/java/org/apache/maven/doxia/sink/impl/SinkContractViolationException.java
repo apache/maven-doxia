@@ -24,7 +24,7 @@ package org.apache.maven.doxia.sink.impl;
  *
  * @since 2.3.0
  */
-public class SinkContractViolationException extends IllegalStateException {
+public final class SinkContractViolationException extends IllegalStateException {
 
     private static final long serialVersionUID = 1L;
 

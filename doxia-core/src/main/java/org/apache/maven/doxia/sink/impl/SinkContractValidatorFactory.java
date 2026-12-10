@@ -36,7 +36,7 @@ import org.apache.maven.doxia.sink.Sink;
  *
  * @since 2.3.0
  */
-public class SinkContractValidatorFactory implements SinkWrapperFactory {
+public final class SinkContractValidatorFactory implements SinkWrapperFactory {
 
     private final SinkContractValidator.Mode mode;
 
