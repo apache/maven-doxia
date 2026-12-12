@@ -339,6 +339,9 @@ public class XdocSinkTest extends AbstractSinkTest {
             sink.inline(SinkEventAttributeSet.Semantics.CODE);
             sink.text("code");
             sink.inline_();
+            sink.comment("c");
+            sink.pageBreak();
+            sink.rawText(" & <tag>");
             sink.lineBreak();
             sink.sectionTitle2_();
             sink.paragraph();
@@ -350,8 +353,24 @@ public class XdocSinkTest extends AbstractSinkTest {
             sink.section1_();
         }
         assertEquals(
-                "<section name=\"Use mvn &amp; more\"><subsection name=\"code\"><p><b>x</b></p></subsection></section>",
+                "<section name=\"Use mvn &amp; more\"><subsection name=\"code &amp; &lt;tag&gt;\"><p><b>x</b></p></subsection></section>",
                 writer.toString());
+    }
+
+    /**
+     * An unclosed level 1 or level 2 section title must not suppress the closing body and document tags.
+     */
+    @Test
+    void unclosedSectionTitleClearedByBodyEnd() {
+        Writer writer = new StringWriter();
+        try (XdocSink sink = new XdocSink(writer)) {
+            sink.body();
+            sink.section1();
+            sink.sectionTitle1();
+            sink.text("Unclosed");
+            sink.body_();
+        }
+        assertEquals("<body><section name=\"Unclosed</body></document>", writer.toString());
     }
 
     @Override
