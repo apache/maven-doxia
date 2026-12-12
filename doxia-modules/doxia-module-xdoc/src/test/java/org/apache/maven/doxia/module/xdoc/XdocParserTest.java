@@ -413,7 +413,11 @@ class XdocParserTest extends AbstractParserTest {
     @Test
     void plainTextEntity() throws Exception {
         // #1140: a DOCTYPE entity whose value is plain text, not a character reference, was silently dropped
-        final String text = "<!DOCTYPE test [<!ENTITY product \"Acme Widget\">]>" + "<p>&product;</p>";
+        final String text = "<!DOCTYPE test ["
+                + "<!ENTITY product \"Acme Widget\">"
+                + "<!ENTITY padded \"  Acme  \">"
+                + "<!ENTITY ext SYSTEM \"file:///etc/passwd\">"
+                + "]><p>&product;|&padded;|&ext;</p>";
 
         SinkEventTestingSink sink = new SinkEventTestingSink();
 
@@ -425,6 +429,10 @@ class XdocParserTest extends AbstractParserTest {
         assertSinkStartsWith(it, "paragraph");
 
         assertSinkEquals(it.next(), "text", "Acme Widget", null);
+        assertSinkEquals(it.next(), "text", "|", null);
+        assertSinkEquals(it.next(), "text", "  Acme  ", null);
+        assertSinkEquals(it.next(), "text", "|", null);
+        assertSinkEquals(it.next(), "text", null, null);
 
         assertSinkEquals(it, "paragraph_");
     }

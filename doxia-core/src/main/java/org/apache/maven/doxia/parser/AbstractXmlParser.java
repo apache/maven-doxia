@@ -81,12 +81,12 @@ public abstract class AbstractXmlParser extends AbstractParser implements XmlMar
 
     /**
      * Entity pattern for a plain-text replacement value, i.e. a product or version name with no markup.
-     * "<!ENTITY(\\s)+([^>|^\\s]+)(\\s)+\"(\\s)*([^&<"]*)(\\s)*\"(\\s)*>"
+     * "<!ENTITY(\\s)+([^>|^\\s]+)(\\s)+\"([^&<"]*)\"(\\s)*>"
      * <br>
      * see <a href="https://github.com/apache/maven-doxia/issues/1140">issue 1140</a>.
      */
     private static final Pattern PATTERN_ENTITY_3 =
-            Pattern.compile(ENTITY_START + "(\\s)+([^>|^\\s]+)(\\s)+\"(\\s)*([^&<\"]*)(\\s)*\"(\\s)*>");
+            Pattern.compile(ENTITY_START + "(\\s)+([^>|^\\s]+)(\\s)+\"([^&<\"]*)\"(\\s)*>");
 
     private boolean ignorableWhitespace;
 
@@ -693,9 +693,9 @@ public abstract class AbstractXmlParser extends AbstractParser implements XmlMar
                             tmpLine = "";
                         } else {
                             matcher = PATTERN_ENTITY_3.matcher(tmpLine);
-                            if (matcher.find() && matcher.groupCount() == 7) {
+                            if (matcher.find() && matcher.groupCount() == 5) {
                                 String entityName = matcher.group(2);
-                                String entityValue = matcher.group(5);
+                                String entityValue = matcher.group(4);
 
                                 addEntity(parser, entityName, entityValue);
                                 tmpLine = "";
