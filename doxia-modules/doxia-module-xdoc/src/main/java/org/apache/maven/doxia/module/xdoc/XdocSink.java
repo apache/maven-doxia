@@ -231,6 +231,8 @@ public class XdocSink extends Xhtml5BaseSink implements XdocMarkup {
      */
     @Override
     public void body_() {
+        inSectionNameAttribute = false;
+
         writeEndTag(BODY);
 
         writeEndTag(DOCUMENT_TAG);
@@ -360,6 +362,34 @@ public class XdocSink extends Xhtml5BaseSink implements XdocMarkup {
     protected void writeEndTag(HtmlTag t) {
         if (!inSectionNameAttribute) {
             super.writeEndTag(t);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Inside the title of a level 1 or level 2 section, which is written into the <code>name</code> attribute,
+     * comments (including page breaks) are skipped.
+     */
+    @Override
+    public void comment(String comment) {
+        if (!inSectionNameAttribute) {
+            super.comment(comment);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Inside the title of a level 1 or level 2 section, which is written into the <code>name</code> attribute,
+     * raw text is routed through {@link #text(String)} so it is escaped for the attribute value.
+     */
+    @Override
+    public void rawText(String text) {
+        if (inSectionNameAttribute) {
+            text(text);
+        } else {
+            super.rawText(text);
         }
     }
 
