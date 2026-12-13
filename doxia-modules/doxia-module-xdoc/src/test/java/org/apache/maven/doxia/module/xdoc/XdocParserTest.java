@@ -21,9 +21,11 @@ package org.apache.maven.doxia.module.xdoc;
 import javax.inject.Inject;
 
 import java.io.File;
-import java.io.FileReader;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.util.Iterator;
 import java.util.regex.Pattern;
 
@@ -95,7 +97,7 @@ class XdocParserTest extends AbstractParserTest {
         assertTrue(f.exists(), "The file " + f.getAbsolutePath() + " was not created");
 
         String content;
-        try (Reader reader = new FileReader(f)) {
+        try (Reader reader = new InputStreamReader(Files.newInputStream(f.toPath()), Charset.defaultCharset())) {
             content = IOUtils.toString(reader);
         }
 
@@ -115,7 +117,7 @@ class XdocParserTest extends AbstractParserTest {
         assertTrue(f.exists(), "The file " + f.getAbsolutePath() + " was not created");
 
         String content;
-        try (Reader reader = new FileReader(f)) {
+        try (Reader reader = new InputStreamReader(Files.newInputStream(f.toPath()), Charset.defaultCharset())) {
             content = IOUtils.toString(reader);
         }
 
