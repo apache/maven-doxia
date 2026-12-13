@@ -21,6 +21,7 @@ package org.apache.maven.doxia.sink.impl;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.List;
 
 import org.apache.maven.doxia.sink.Sink;
@@ -40,7 +41,7 @@ public final class EventCapturingSinkProxy implements InvocationHandler {
      * @return a new, proxied sink
      */
     public static Sink newInstance(Sink sink, List<String> capturedEventNames) {
-        return (Sink) java.lang.reflect.Proxy.newProxyInstance(
+        return (Sink) Proxy.newProxyInstance(
                 sink.getClass().getClassLoader(),
                 new Class<?>[] {Sink.class},
                 new EventCapturingSinkProxy(sink, capturedEventNames));

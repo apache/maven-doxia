@@ -18,6 +18,9 @@
  */
 package org.apache.maven.doxia.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Utility methods for string operations.
  * This class provides methods that were previously supplied by Apache Commons Lang3.
@@ -138,7 +141,7 @@ public final class DoxiaStringUtils {
             separatorChars = " \t\n\r\f";
         }
 
-        java.util.List<String> result = new java.util.ArrayList<>();
+        List<String> result = new ArrayList<>();
         int start = 0;
         int len = str.length();
 

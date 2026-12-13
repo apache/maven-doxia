@@ -29,6 +29,7 @@ import org.apache.maven.doxia.sink.SinkEventAttributes;
 import org.apache.maven.doxia.sink.impl.BufferingSinkProxyFactory;
 import org.apache.maven.doxia.sink.impl.BufferingSinkProxyFactory.BufferingSink;
 import org.apache.maven.doxia.sink.impl.SinkAdapter;
+import org.apache.maven.doxia.sink.impl.SinkWrapper;
 import org.apache.maven.doxia.util.DoxiaUtils;
 
 /**
@@ -38,7 +39,7 @@ import org.apache.maven.doxia.util.DoxiaUtils;
  * @author <a href="mailto:trygvis@inamo.no">Trygve Laugst&oslash;l</a>
  * @author <a href="mailto:vincent.siveton@gmail.com">Vincent Siveton</a>
  */
-public class IndexingSink extends org.apache.maven.doxia.sink.impl.SinkWrapper {
+public class IndexingSink extends SinkWrapper {
 
     /** The current type. */
     private Type type;
