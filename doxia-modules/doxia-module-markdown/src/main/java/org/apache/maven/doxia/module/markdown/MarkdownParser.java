@@ -47,6 +47,7 @@ import com.vladsch.flexmark.ext.typographic.TypographicExtension;
 import com.vladsch.flexmark.ext.wikilink.WikiLinkExtension;
 import com.vladsch.flexmark.ext.yaml.front.matter.YamlFrontMatterExtension;
 import com.vladsch.flexmark.html.HtmlRenderer;
+import com.vladsch.flexmark.parser.Parser;
 import com.vladsch.flexmark.util.ast.Node;
 import com.vladsch.flexmark.util.ast.TextCollectingVisitor;
 import com.vladsch.flexmark.util.data.MutableDataSet;
@@ -122,12 +123,12 @@ public class MarkdownParser extends AbstractTextParser implements TextMarkup {
     /**
      * Flexmark's Markdown parser (one static instance fits all)
      */
-    private static final com.vladsch.flexmark.parser.Parser FLEXMARK_PARSER;
+    private static final Parser FLEXMARK_PARSER;
 
     /**
      * Flexmark's Markdown Metadata parser
      */
-    private static final com.vladsch.flexmark.parser.Parser FLEXMARK_METADATA_PARSER;
+    private static final Parser FLEXMARK_METADATA_PARSER;
 
     /**
      * Flexmark's HTML renderer (its output will be re-parsed and converted to Sink events)
@@ -140,7 +141,7 @@ public class MarkdownParser extends AbstractTextParser implements TextMarkup {
 
         // Enable the extensions that we used to have in Pegdown
         flexmarkOptions.set(
-                com.vladsch.flexmark.parser.Parser.EXTENSIONS,
+                Parser.EXTENSIONS,
                 Arrays.asList(
                         EscapedCharacterExtension.create(),
                         AbbreviationExtension.create(),
@@ -162,14 +163,11 @@ public class MarkdownParser extends AbstractTextParser implements TextMarkup {
         flexmarkOptions.set(HtmlRenderer.FENCED_CODE_NO_LANGUAGE_CLASS, "nohighlight nocode");
 
         // Build the Markdown parser
-        FLEXMARK_PARSER =
-                com.vladsch.flexmark.parser.Parser.builder(flexmarkOptions).build();
+        FLEXMARK_PARSER = Parser.builder(flexmarkOptions).build();
 
         MutableDataSet flexmarkMetadataOptions = new MutableDataSet();
-        flexmarkMetadataOptions.set(
-                com.vladsch.flexmark.parser.Parser.EXTENSIONS, Arrays.asList(YamlFrontMatterExtension.create()));
-        FLEXMARK_METADATA_PARSER = com.vladsch.flexmark.parser.Parser.builder(flexmarkMetadataOptions)
-                .build();
+        flexmarkMetadataOptions.set(Parser.EXTENSIONS, Arrays.asList(YamlFrontMatterExtension.create()));
+        FLEXMARK_METADATA_PARSER = Parser.builder(flexmarkMetadataOptions).build();
 
         // Build the HTML renderer
         FLEXMARK_HTML_RENDERER = HtmlRenderer.builder(flexmarkOptions)
