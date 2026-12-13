@@ -29,7 +29,7 @@ import java.nio.file.Files;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.Hashtable;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.jar.JarEntry;
@@ -53,7 +53,7 @@ import org.xml.sax.EntityResolver;
 public abstract class AbstractXmlValidatorTest extends AbstractXmlValidator {
 
     /** Simple cache mechanism to load test documents. */
-    private static final Map<String, String> CACHE_DOXIA_TEST_DOCUMENTS = new Hashtable<>();
+    private static final Map<String, String> CACHE_DOXIA_TEST_DOCUMENTS = new HashMap<>();
 
     /** Maven resource in the doxia-test-docs-XXX.jar */
     private static final String MAVEN_RESOURCE_PATH = "META-INF/maven/org.apache.maven.doxia/doxia-test-docs/";
@@ -81,7 +81,7 @@ public abstract class AbstractXmlValidatorTest extends AbstractXmlValidator {
         }
 
         Map<String, String> testDocs = getAllTestDocuments();
-        Map<String, String> ret = new Hashtable<>(testDocs);
+        Map<String, String> ret = new HashMap<>(testDocs);
         for (String key : testDocs.keySet()) {
             for (int i = 0; i < getIncludes().length; i++) {
                 if (!SelectorUtils.matchPath(getIncludes()[i], key.toLowerCase(Locale.ENGLISH))) {

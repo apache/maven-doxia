@@ -22,8 +22,10 @@ import javax.swing.text.MutableAttributeSet;
 
 import java.io.PrintWriter;
 import java.io.Writer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Stack;
@@ -110,7 +112,7 @@ public class AptSink extends AbstractTextSink implements AptMarkup {
     private String listNestingIndent;
 
     /**  listStyles. */
-    private final Stack<String> listStyles;
+    private final Deque<String> listStyles;
 
     /** Keep track of the closing tags for inline events. */
     protected Stack<List<String>> inlineStack = new Stack<>();
@@ -126,7 +128,7 @@ public class AptSink extends AbstractTextSink implements AptMarkup {
      */
     protected AptSink(Writer writer) {
         this.writer = new PrintWriter(writer);
-        this.listStyles = new Stack<>();
+        this.listStyles = new ArrayDeque<>();
 
         init();
     }

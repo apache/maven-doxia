@@ -18,9 +18,10 @@
  */
 package org.apache.maven.doxia.sink.impl;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Stack;
 
 import org.apache.maven.doxia.sink.SinkEventAttributes;
 
@@ -31,7 +32,7 @@ import org.apache.maven.doxia.sink.SinkEventAttributes;
  * @author <a href="mailto:lars@trieloff.net">Lars Trieloff</a>
  */
 public class WellformednessCheckingSink extends AbstractSink {
-    private final Stack<String> elements = new Stack<>();
+    private final Deque<String> elements = new ArrayDeque<>();
 
     private final List<String> errors = new LinkedList<>();
 
