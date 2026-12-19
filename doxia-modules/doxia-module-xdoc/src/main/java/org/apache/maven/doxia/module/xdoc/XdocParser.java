@@ -113,12 +113,11 @@ public class XdocParser extends Xhtml1BaseParser implements XdocMarkup {
         }
     }
 
-    @SuppressWarnings("deprecation")
     protected void handleStartTag(XmlPullParser parser, Sink sink)
             throws XmlPullParserException, MacroExecutionException {
         isEmptyElement = parser.isEmptyElementTag();
         isBeginningOfLineInsideBlock = true;
-        SinkEventAttributeSet attribs = getAttributesFromParser(parser);
+        SinkEventAttributes attribs = getAttributesFromParser(parser);
 
         if (parser.getName().equals(DOCUMENT_TAG.toString())) {
             // Do nothing
@@ -315,7 +314,7 @@ public class XdocParser extends Xhtml1BaseParser implements XdocMarkup {
         }
     }
 
-    private void handleMetaStart(XmlPullParser parser, Sink sink, SinkEventAttributeSet attribs) {
+    private void handleMetaStart(XmlPullParser parser, Sink sink, SinkEventAttributes attribs) {
         String name = parser.getAttributeValue(null, SinkEventAttributes.NAME);
         String content = parser.getAttributeValue(null, SinkEventAttributes.CONTENT);
 
@@ -353,7 +352,7 @@ public class XdocParser extends Xhtml1BaseParser implements XdocMarkup {
         }
     }
 
-    private void handleSectionStart(int level, Sink sink, SinkEventAttributeSet attribs, XmlPullParser parser) {
+    private void handleSectionStart(int level, Sink sink, SinkEventAttributes attribs, XmlPullParser parser) {
         consecutiveSections(level, sink);
 
         Object id = attribs.getAttribute(SinkEventAttributes.ID);
