@@ -18,8 +18,10 @@
  */
 package org.apache.maven.doxia.parser;
 
-import java.io.FileReader;
+import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 
 import org.apache.maven.doxia.sink.Sink;
 import org.apache.maven.doxia.sink.impl.SinkAdapter;
@@ -69,7 +71,8 @@ public abstract class AbstractParserTestCase {
      */
     @Test
     public void parser() throws Exception {
-        Reader reader = new FileReader(getTestFile(getBasedir(), getDocument()));
+        Reader reader = new InputStreamReader(
+                Files.newInputStream(getTestFile(getBasedir(), getDocument()).toPath()), Charset.defaultCharset());
 
         getParser().parse(reader, getSink());
     }

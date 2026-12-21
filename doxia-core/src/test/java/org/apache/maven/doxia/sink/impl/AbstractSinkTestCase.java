@@ -19,11 +19,13 @@
 package org.apache.maven.doxia.sink.impl;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.util.Objects;
 
 import org.apache.maven.doxia.parser.Parser;
@@ -105,7 +107,9 @@ public abstract class AbstractSinkTestCase {
                 outputDirectory.mkdirs();
             }
 
-            testWriter = new FileWriter(new File(outputDirectory, "test." + outputExtension()));
+            testWriter = new OutputStreamWriter(
+                    Files.newOutputStream(new File(outputDirectory, "test." + outputExtension()).toPath()),
+                    Charset.defaultCharset());
         }
 
         return testWriter;
