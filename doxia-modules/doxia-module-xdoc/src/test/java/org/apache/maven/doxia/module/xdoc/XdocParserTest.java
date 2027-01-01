@@ -20,8 +20,10 @@ package org.apache.maven.doxia.module.xdoc;
 
 import javax.inject.Inject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStreamReader;
+import java.io.PrintStream;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.Charset;
@@ -175,6 +177,34 @@ class XdocParserTest extends AbstractParserTest {
         assertEquals("properties title", title.getArgs()[0]);
 
         assertSinkEquals(it, "title_", "head_", "body", "body_");
+    }
+
+    @Test
+    void metadataElementsInHeadDoNotLogWarnings() throws Exception {
+        String text = "<document><head>"
+                + "<base href=\"https://maven.apache.org/errors\"/>"
+                + "<link rel=\"stylesheet\" href=\"https://maven.apache.org/css/site.css\"/>"
+                + "</head><body></body></document>";
+
+        // slf4j-simple logs to System.err
+        PrintStream originalErr = System.err;
+        ByteArrayOutputStream log = new ByteArrayOutputStream();
+        Iterator<SinkEventElement> it;
+        try {
+            System.setErr(new PrintStream(log, true));
+            it = parseText(text);
+        } finally {
+            System.setErr(originalErr);
+        }
+
+        assertFalse(log.toString().contains("Unrecognized xdoc tag"), log::toString);
+        assertSinkStartsWith(it, "head");
+        for (String element : new String[] {"base", "link"}) {
+            SinkEventElement unknown = it.next();
+            assertEquals("unknown", unknown.getName());
+            assertEquals(element, unknown.getArgs()[0]);
+        }
+        assertSinkEquals(it, "head_", "body", "body_");
     }
 
     @Test
