@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.maven.doxia.markup.HtmlMarkup;
 import org.apache.maven.doxia.sink.SinkEventAttributeSet;
 import org.apache.maven.doxia.sink.impl.SinkEventElement;
 import org.apache.maven.doxia.sink.impl.SinkEventTestingSink;
@@ -867,6 +868,25 @@ class Xhtml5BaseParserTest extends AbstractParserTest {
         assertEquals("nonBreakingSpace", it.next().getName());
         // unknown events are not reported by the base parser
         assertEquals("paragraph_", it.next().getName());
+    }
+
+    @Test
+    void metadataElementsWithoutSinkEvent() throws Exception {
+        // the second form of each element must not result in an additional end tag
+        String text = "<div><base href=\"https://maven.apache.org/\"/><base href=\"https://maven.apache.org/\"></base>"
+                + "<link rel=\"stylesheet\" href=\"site.css\"/><link rel=\"stylesheet\" href=\"site.css\"></link></div>";
+        parser.parse(text, sink);
+        Iterator<SinkEventElement> it = sink.getEventList().iterator();
+
+        assertEquals("division", it.next().getName());
+        for (String element : new String[] {"base", "base", "link", "link"}) {
+            SinkEventElement event = it.next();
+            assertEquals("unknown", event.getName());
+            assertEquals(element, event.getArgs()[0]);
+            assertEquals(HtmlMarkup.TAG_TYPE_SIMPLE, ((Object[]) event.getArgs()[1])[0]);
+        }
+        assertEquals("division_", it.next().getName());
+        assertFalse(it.hasNext());
     }
 
     @Test

@@ -59,6 +59,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
     static {
         UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.AREA.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.AUDIO.toString());
+        UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.BASE.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.BUTTON.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.CANVAS.toString());
         UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.COL.toString());
@@ -77,6 +78,7 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
         UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.KEYGEN.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.LABEL.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.LEGEND.toString());
+        UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.LINK.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.MAP.toString());
         UNMATCHED_XHTML5_ELEMENTS.add(HtmlMarkup.MENU.toString());
         UNMATCHED_XHTML5_SIMPLE_ELEMENTS.add(HtmlMarkup.MENUITEM.toString());
@@ -695,7 +697,8 @@ public class Xhtml5BaseParser extends AbstractXmlParser implements HtmlMarkup {
             default:
                 if (UNMATCHED_XHTML5_ELEMENTS.contains(elementName)) {
                     handleUnknown(elementName, attribs, sink, TAG_TYPE_END);
-                } else {
+                } else if (!UNMATCHED_XHTML5_SIMPLE_ELEMENTS.contains(elementName)) {
+                    // simple elements have already been emitted completely by the start tag
                     visited = false;
                 }
                 break;
